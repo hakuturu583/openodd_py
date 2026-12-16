@@ -10,6 +10,9 @@
   or declares otherwise -- and drafts the issue proposing each missing one.
 - Judge values against it with OpenODD's three-valued, missing-value semantics, and work
   out which buckets of each attribute lie outside it.
+- **Export** it as RDF: `odd.to_turtle()` / `openodd-ttl odd.yaml` writes its modules,
+  their conditions and its attributes in Turtle, for an ontology or a SPARQL query to
+  read next to its own triples ([docs/rdf.md](docs/rdf.md)).
 - **Version** it: an ODD's revision is the digest of the transmission it was read from
   (see [docs/versioning.md](docs/versioning.md)), and the transmission packs into a
   deterministic archive the ODD reads back from exactly.

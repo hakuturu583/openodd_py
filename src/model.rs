@@ -486,6 +486,10 @@ pub struct Attribute {
     /// intensity: the rainfall rate), whether or not they are measured
     /// (empty for another concept).
     pub defined_by: Vec<String>,
+    /// A derived categorical's literals with the condition defining each, as
+    /// the taxonomy writes them, whether or not anything they read is measured
+    /// (empty for another concept).
+    pub definitions: Vec<(String, Condition)>,
 }
 
 impl Attribute {
@@ -512,6 +516,7 @@ impl Attribute {
             written_unit: String::new(),
             literals: Vec::new(),
             defined_by: Vec::new(),
+            definitions: Vec::new(),
         })
     }
 

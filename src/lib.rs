@@ -18,6 +18,7 @@ pub mod flaky;
 pub mod items;
 pub mod loader;
 pub mod model;
+pub mod rdf;
 pub mod report;
 pub mod rules;
 pub mod rules_fit;
