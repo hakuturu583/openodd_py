@@ -109,6 +109,7 @@ from .model import (
     module_holds,
     read_probe,
 )
+from . import rdf
 from . import registry
 from .registry import (
     DEFAULT_ODD,
@@ -128,6 +129,7 @@ except _metadata.PackageNotFoundError:  # a source tree, not installed
     __version__ = "0+unknown"
 
 __all__ = [
+    "rdf",
     "DEFAULT_ODD",
     "ENTRY_POINT_GROUP",
     "add_entry_point_group",

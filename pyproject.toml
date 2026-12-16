@@ -22,6 +22,7 @@ openodd-test-report = "openodd.testreport:main"
 openodd-rules-fit = "openodd.rules:fit_main"
 openodd-taxonomy-units = "openodd.taxonomy_units:main"
 openodd-taxonomy-check = "openodd.taxonomy_check:main"
+openodd-ttl = "openodd.rdf:main"
 
 [project.optional-dependencies]
 # Claude's analysis in openodd-test-report (openodd.agent).
@@ -31,7 +32,7 @@ agent = ["claude-agent-sdk>=0.2"]
 Repository = "https://github.com/hakuturu583/openodd_py"
 
 [dependency-groups]
-dev = ["pytest>=8", "hypothesis>=6", "pyyaml>=6", "maturin>=1.7,<2", "html5lib>=1", "claude-agent-sdk>=0.2"]
+dev = ["pytest>=8", "hypothesis>=6", "pyyaml>=6", "maturin>=1.7,<2", "html5lib>=1", "claude-agent-sdk>=0.2", "rdflib>=7"]
 
 [tool.maturin]
 python-source = "python"

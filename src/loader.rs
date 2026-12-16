@@ -1355,6 +1355,9 @@ impl<'r> Reader<'r> {
             defined_by = self.derived_probe(key)?.1;
         }
         attribute.defined_by = defined_by;
+        if !concept.definitions.is_empty() {
+            attribute.definitions = self.derived_rules(key)?;
+        }
         if let Some(b) = buckets {
             attribute
                 .set_buckets(b)
@@ -1363,9 +1366,8 @@ impl<'r> Reader<'r> {
         Ok(attribute)
     }
 
-    /// A categorical defined by expressions; `None` when nothing it reads is
-    /// measured. And the concepts its literals are defined by, either way.
-    fn derived_probe(&mut self, key: &str) -> Result<(Option<Probe>, Vec<String>)> {
+    /// A derived categorical's literals, each with the condition defining it.
+    fn derived_rules(&mut self, key: &str) -> Result<Vec<(String, Condition)>> {
         let concept = self.concepts[key].clone();
         let mut rules = Vec::new();
         for (literal, definition) in &concept.definitions {
@@ -1376,6 +1378,13 @@ impl<'r> Reader<'r> {
                 Condition::all_of(conditions).map_err(|e| Error::open_odd(e.to_string()))?,
             ));
         }
+        Ok(rules)
+    }
+
+    /// A categorical defined by expressions; `None` when nothing it reads is
+    /// measured. And the concepts its literals are defined by, either way.
+    fn derived_probe(&mut self, key: &str) -> Result<(Option<Probe>, Vec<String>)> {
+        let rules = self.derived_rules(key)?;
         let mut sources = Vec::new();
         for (_, c) in &rules {
             c.attributes(&mut sources);

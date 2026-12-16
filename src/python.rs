@@ -965,6 +965,20 @@ impl Odd {
         self.inner.structure_digest()
     }
 
+    /// The ODD as RDF in Turtle (see `docs/rdf.md`). `base`: the IRI every
+    /// IRI it gets starts with (`urn:openodd:<name>:` by default);
+    /// `referenced_only`: only the attributes its conditions test.
+    #[pyo3(signature = (base=None, referenced_only=false))]
+    fn to_turtle(&self, base: Option<String>, referenced_only: bool) -> String {
+        crate::rdf::to_turtle(
+            &self.inner,
+            &crate::rdf::TurtleOptions {
+                base,
+                referenced_only,
+            },
+        )
+    }
+
     /// `(inside, assumed, {module: True | False | None | "inactive"})`.
     fn evaluate<'py>(
         &self,
@@ -2852,6 +2866,8 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("GitSourceError", py.get_type::<GitSourceError>())?;
     m.add("UNDECIDED", undecided(py)?)?;
     m.add("CACHE_ENV", crate::sources::CACHE_ENV)?;
+    m.add("RDF_NAMESPACE", crate::rdf::NS)?;
+    m.add("RDF_VOCABULARY", crate::rdf::VOCABULARY)?;
     m.add_class::<Undecided>()?;
     m.add_class::<Bucketing>()?;
     m.add_class::<Cells>()?;

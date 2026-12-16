@@ -592,6 +592,19 @@ class OddDefinition:
         """Attributes with no buckets: monitored, but not covered."""
         return self._core.unmeasured()
 
+    def to_turtle(self, *, base: Optional[str] = None, referenced_only: bool = False) -> str:
+        """The ODD as RDF in Turtle: its modules, their conditions and its
+        attributes, in openodd's vocabulary (``openodd.RDF_NAMESPACE``; see
+        ``docs/rdf.md``).
+
+        Args:
+            base: The IRI every IRI it gets starts with
+                (``urn:openodd:<name>:`` by default).
+            referenced_only: Only the attributes its conditions test, not every
+                concept its taxonomy declares.
+        """
+        return self._core.to_turtle(base=base, referenced_only=referenced_only)
+
     def describe(self) -> dict[str, Any]:
         """The ODD's definition, as written to a coverage file."""
         out = json.loads(self._core.definition_json())

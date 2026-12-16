@@ -59,6 +59,8 @@ class Cells:
 
 UNDECIDED: Any
 CACHE_ENV: str
+RDF_NAMESPACE: str
+RDF_VOCABULARY: str
 MISSING: str
 CELL_MIN_RUNS: int
 CELL_BAND: tuple[float, float]

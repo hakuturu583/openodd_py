@@ -1,0 +1,65 @@
+# The vocabulary openodd writes an ODD in (src/rdf.rs, docs/rdf.md).
+# ASAM OpenODD 1.0 defines no RDF vocabulary; this one is openodd's own.
+@prefix odd:  <https://github.com/hakuturu583/openodd_py/ns/odd#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://github.com/hakuturu583/openodd_py/ns/odd> a owl:Ontology ;
+    rdfs:label "openodd ODD vocabulary" ;
+    rdfs:comment "An ASAM OpenODD 1.0 ODD as read by openodd: its attributes and the modules that bound it." .
+
+# ---------------------------------------------------------------- the ODD and its modules
+odd:Odd a owl:Class ; rdfs:comment "An ODD: the situations its root modules hold in." .
+odd:Module a owl:Class ; rdfs:comment "A named rule: it holds when its include section holds and its exclude section does not (OpenODD 6.4.6)." .
+odd:RootModule a owl:Class ; rdfs:subClassOf odd:Module ; rdfs:comment "A module no other refers to: the ODD holds when every root holds." .
+odd:Situation a owl:Class ; rdfs:subClassOf odd:Module ; rdfs:comment "A module covered as a situation, not a bound of the ODD." .
+odd:Label a owl:Class ; rdfs:comment "A label modules declare; it holds when any active module declaring it holds." .
+
+odd:name a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:comment "The name as written in the ODD." .
+odd:root a owl:ObjectProperty ; rdfs:domain odd:Odd ; rdfs:range odd:Module .
+odd:module a owl:ObjectProperty ; rdfs:domain odd:Odd ; rdfs:range odd:Module .
+odd:attribute a owl:ObjectProperty ; rdfs:range odd:Attribute ; rdfs:comment "An ODD's attribute, or the attribute a condition tests." .
+odd:active a owl:DatatypeProperty ; rdfs:domain odd:Module ; rdfs:range xsd:boolean .
+odd:label a owl:ObjectProperty ; rdfs:domain odd:Module ; rdfs:range odd:Label .
+odd:include a owl:ObjectProperty ; rdfs:domain odd:Module ; rdfs:range odd:Condition ; rdfs:comment "INCLUDE_AND / INCLUDE_OR: an odd:AllOf or odd:AnyOf." .
+odd:exclude a owl:ObjectProperty ; rdfs:domain odd:Module ; rdfs:range odd:Condition ; rdfs:comment "EXCLUDE_AND / EXCLUDE_OR: an odd:AllOf or odd:AnyOf." .
+odd:metadata a owl:DatatypeProperty ; rdfs:domain odd:Module ; rdfs:range rdf:JSON ; rdfs:comment "The module's METADATA (OpenODD 6.4.6.3)." .
+
+# ---------------------------------------------------------------- attributes
+odd:Attribute a owl:Class ; rdfs:comment "A taxonomy concept that can be measured, by its path." .
+odd:Literal a owl:Class ; rdfs:comment "A literal of a categorical attribute." .
+odd:ConceptKind a owl:Class .
+odd:NumberConcept a odd:ConceptKind ; rdfs:comment "<primitive> <unit type>." .
+odd:BooleanConcept a odd:ConceptKind .
+odd:CategoricalConcept a odd:ConceptKind ; rdfs:comment "A list of literals, or the id of a categorical." .
+odd:DerivedConcept a odd:ConceptKind ; rdfs:comment "Literals defined by expressions on other concepts." .
+odd:OtherConcept a odd:ConceptKind ; rdfs:comment "Not declared by a taxonomy." .
+
+odd:path a owl:DatatypeProperty ; rdfs:domain odd:Attribute ; rdfs:range xsd:string .
+odd:kind a owl:ObjectProperty ; rdfs:domain odd:Attribute ; rdfs:range odd:ConceptKind .
+odd:primitive a owl:DatatypeProperty ; rdfs:domain odd:Attribute ; rdfs:range xsd:string .
+odd:unitType a owl:DatatypeProperty ; rdfs:domain odd:Attribute ; rdfs:range xsd:string .
+odd:unit a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:comment "The unit numbers are in: the probe's, else the one the ODD's conditions were written in." .
+odd:measured a owl:DatatypeProperty ; rdfs:domain odd:Attribute ; rdfs:range xsd:boolean ; rdfs:comment "Whether a probe reads it." .
+odd:definedBy a owl:ObjectProperty ; rdfs:domain odd:Attribute ; rdfs:range odd:Attribute ; rdfs:comment "A concept a derived categorical's literals are defined by." .
+odd:literal a owl:ObjectProperty ; rdfs:domain odd:Attribute ; rdfs:range odd:Literal .
+odd:ofAttribute a owl:ObjectProperty ; owl:inverseOf odd:literal .
+odd:definedWhen a owl:ObjectProperty ; rdfs:domain odd:Literal ; rdfs:range odd:Condition ; rdfs:comment "The condition under which a derived categorical takes this literal (the first that holds)." .
+
+# ---------------------------------------------------------------- conditions
+odd:Condition a owl:Class ; rdfs:comment "What a module's section, or one of its entries, requires." .
+odd:AllOf a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "Holds when every odd:condition holds." .
+odd:AnyOf a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "Holds when any odd:condition holds." .
+odd:InSet a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "The attribute's value is one of the odd:value (literals or numbers)." .
+odd:InRange a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "The attribute's value lies in odd:range, in odd:unit." .
+odd:Equals a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "The attribute's value is odd:value." .
+odd:Unknown a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "OpenODD's `x: unknown`: the value is missing." .
+odd:Holds a owl:Class ; rdfs:subClassOf odd:Condition ; rdfs:comment "A module or label holds (odd:holds true) or does not (false)." .
+
+odd:condition a owl:ObjectProperty ; rdfs:range odd:Condition .
+odd:value a rdf:Property ; rdfs:comment "An odd:Literal, or a number or boolean." .
+odd:range a owl:ObjectProperty ; rdfs:domain odd:InRange ; rdfs:range rdfs:Datatype ; rdfs:comment "An OWL datatype restriction on xsd:decimal; a missing bound is unbounded." .
+odd:refersTo a owl:ObjectProperty ; rdfs:domain odd:Holds .
+odd:holds a owl:DatatypeProperty ; rdfs:domain odd:Holds ; rdfs:range xsd:boolean .
