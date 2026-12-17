@@ -176,6 +176,15 @@ maturin develop
 cargo test --workspace && pytest
 ```
 
+A Pyodide wheel (`cp310-abi3-pyemscripten_*_wasm32`) builds with
+[pyodide-build](https://pypi.org/project/pyodide-build/), its cross-build
+environment and emsdk installed (`pyodide xbuildenv install`,
+`pyodide xbuildenv install-emscripten`), and Rust's `wasm32-unknown-emscripten`
+target: `pyodide build`. It has the `native` feature without the file lock of
+git sources (no `git` to run there). A draw is the same on wasm32 as on a
+64-bit host (`Sampler::index_below`); a fitted model can differ in the last
+digits, where the platforms' `libm` round differently.
+
 ## Releasing
 
 Releases are cut by labels, as in simple_lanelet2. Put exactly one of
