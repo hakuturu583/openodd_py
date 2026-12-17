@@ -5,3 +5,5 @@ __pycache__/
 *.pyd
 /dist
 .pytest_cache/
+# `npm install --no-save pyodide`, for tools/smoke_pyodide.mjs
+node_modules/
