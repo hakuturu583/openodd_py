@@ -17,6 +17,9 @@
 # tags` workflow on purpose: the auto-release tag is pushed with GITHUB_TOKEN, and a
 # token-pushed tag does not start new workflow runs.
 #
+# The wheels are the native ones (`wheels`) and the Pyodide wheel (`pyodide`, from
+# pyodide.yml); both go everywhere below.
+#
 # Every release's wheels and sdist are attached to its GitHub release, whose assets
 # page is a find-links index (`uv`/`pip --find-links
 # https://github.com/hakuturu583/openodd_py/releases/expanded_assets/<tag>`).
@@ -326,6 +329,17 @@ jobs:
           name: wheel-${{ matrix.os }}-${{ matrix.target }}
           path: dist
 
+  # The Pyodide wheel, built and checked in Node by pyodide.yml with the tag -- called,
+  # not triggered, since a token-pushed tag starts no runs. It uploads `wheel-pyodide`,
+  # which `github-release` and `publish` pick up with the native wheels.
+  pyodide:
+    name: pyodide wheel
+    needs: [resolve, verify]
+    if: ${{ !cancelled() && needs.verify.result == 'success' }}
+    uses: ./.github/workflows/pyodide.yml
+    with:
+      ref: ${{ needs.resolve.outputs.ref }}
+
   sdist:
     name: sdist
     needs: [resolve, verify]
@@ -348,8 +362,8 @@ jobs:
   # wheels have passed -- so a release page never exists without its files.
   github-release:
     name: GitHub release with the wheels attached
-    needs: [resolve, wheels, sdist]
-    if: ${{ !cancelled() && needs.wheels.result == 'success' && needs.sdist.result == 'success' && needs.resolve.outputs.publish == 'true' }}
+    needs: [resolve, wheels, pyodide, sdist]
+    if: ${{ !cancelled() && needs.wheels.result == 'success' && needs.pyodide.result == 'success' && needs.sdist.result == 'success' && needs.resolve.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -371,8 +385,8 @@ jobs:
 
   publish:
     name: publish to PyPI
-    needs: [resolve, wheels, sdist]
-    if: ${{ !cancelled() && needs.wheels.result == 'success' && needs.sdist.result == 'success' && needs.resolve.outputs.publish == 'true' }}
+    needs: [resolve, wheels, pyodide, sdist]
+    if: ${{ !cancelled() && needs.wheels.result == 'success' && needs.pyodide.result == 'success' && needs.sdist.result == 'success' && needs.resolve.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -382,6 +396,7 @@ jobs:
     steps:
       # Named explicitly rather than "everything in the run", so nothing else a later
       # job uploads can end up in dist/.
+      # `wheel-*` covers the Pyodide wheel (`wheel-pyodide`) as well as the native ones.
       - uses: actions/download-artifact@v4
         with:
           pattern: wheel-*
