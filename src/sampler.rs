@@ -256,6 +256,15 @@ pub fn render(value: &Value) -> String {
 }
 
 impl Sampler {
+    /// An index in `0..n`, drawn as a `u64` whatever the width of `usize`:
+    /// rand draws a `usize` range from a `u32` on a 32-bit target, so a
+    /// `gen_range(0..n)` on `usize` gives wasm32 (the Pyodide wheel, the
+    /// browser) another sequence than a 64-bit host for the same seed. As a
+    /// `u64` it is the same draw as a 64-bit host's `usize` one.
+    fn index_below(&mut self, n: usize) -> usize {
+        self.rng.gen_range(0..n as u64) as usize
+    }
+
     /// `knobs`: attribute name -> how a run sets it, for the attributes that
     /// can be drawn. `drawn`: the cases drawn from this ODD by earlier samplers
     /// of the batch; their buckets count as planned and their situations as
@@ -650,7 +659,7 @@ impl Sampler {
     fn pick(&mut self, axis: usize, least: bool) -> String {
         let labels = self.axes[axis].labels.clone();
         if self.strategy != Strategy::Coverage {
-            return labels[self.rng.gen_range(0..labels.len())].clone();
+            return labels[self.index_below(labels.len())].clone();
         }
         let attribute = self.axes[axis].attribute.clone();
         let loads: Vec<f64> = labels.iter().map(|l| self.load(&attribute, l)).collect();
@@ -667,7 +676,7 @@ impl Sampler {
                 .map(|l| loads[*l])
                 .fold(f64::INFINITY, f64::min);
             eligible.retain(|l| loads[*l] == lowest);
-            return labels[eligible[self.rng.gen_range(0..eligible.len())]].clone();
+            return labels[eligible[self.index_below(eligible.len())]].clone();
         }
         // The least loaded did not combine into an admitted case: any bucket,
         // the less loaded the likelier.
@@ -1041,14 +1050,14 @@ impl Sampler {
         let mut cases = Vec::with_capacity(count);
         for (i, pool) in cells.values_mut().enumerate() {
             for _ in 0..wanted[i] {
-                let k = self.rng.gen_range(0..pool.len());
+                let k = self.index_below(pool.len());
                 cases.push(pool.swap_remove(k));
             }
         }
         // In random order, so that a batch cut short still holds the shares
         // roughly.
         for i in (1..cases.len()).rev() {
-            let j = self.rng.gen_range(0..=i);
+            let j = self.index_below(i + 1);
             cases.swap(i, j);
         }
         for (index, case) in cases.iter_mut().enumerate() {

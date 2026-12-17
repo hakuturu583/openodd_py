@@ -20,7 +20,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[cfg(feature = "native")]
+#[cfg(all(feature = "native", not(target_os = "emscripten")))]
 use fs2::FileExt;
 use regex::Regex;
 use sha2::{Digest, Sha256};
@@ -225,8 +225,10 @@ pub fn fetch(url: &str, rev: &str) -> Result<Checkout> {
     let repos = root.join("repos");
     std::fs::create_dir_all(&repos)?;
     let lock = std::fs::File::create(repos.join(format!("{key}.lock")))?;
-    #[cfg(feature = "native")]
-    lock.lock_exclusive()?; // runs in parallel share the cache
+    // runs in parallel share the cache; Emscripten (Pyodide) has no fs2, and
+    // no `git` to run either, so there is nothing to share it with
+    #[cfg(all(feature = "native", not(target_os = "emscripten")))]
+    lock.lock_exclusive()?;
     let repo = repos.join(format!("{key}.git"));
     let result = (|| -> Result<Checkout> {
         if !repo.join("HEAD").exists() {
@@ -240,9 +242,9 @@ pub fn fetch(url: &str, rev: &str) -> Result<Checkout> {
             commit,
         })
     })();
-    #[cfg(feature = "native")]
+    #[cfg(all(feature = "native", not(target_os = "emscripten")))]
     let _ = FileExt::unlock(&lock);
-    #[cfg(not(feature = "native"))]
+    #[cfg(not(all(feature = "native", not(target_os = "emscripten"))))]
     let _ = lock;
     result
 }

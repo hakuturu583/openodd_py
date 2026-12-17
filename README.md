@@ -176,6 +176,25 @@ maturin develop
 cargo test --workspace && pytest
 ```
 
+A Pyodide wheel (`cp310-abi3-pyemscripten_*_wasm32`) builds with
+[pyodide-build](https://pypi.org/project/pyodide-build/), its cross-build
+environment and emsdk installed (`pyodide xbuildenv install`,
+`pyodide xbuildenv install-emscripten`), and Rust's `wasm32-unknown-emscripten`
+target: `pyodide build`. It has the `native` feature without the file lock of
+git sources (no `git` to run there). A draw is the same on wasm32 as on a
+64-bit host (`Sampler::index_below`); a fitted model can differ in the last
+digits, where the platforms' `libm` round differently.
+
+The Pyodide wheel is published to PyPI and the GitHub release with the native ones,
+from the first release after v0.48.0 on (the `v*` tag that release cuts), so
+micropip installs it by version: `await micropip.install("openodd-py==X.Y.Z")`.
+It is built for Pyodide 314.0.8 (CPython 3.14, Emscripten 5.0.3, platform
+`pyemscripten_2026_0_wasm32`). Before it is published,
+[`pyodide.yml`](.github/workflows/pyodide.yml) runs `tools/pyodide_smoke.py` in
+it under Node (`tools/smoke_pyodide.mjs`) and fails unless the output -- an ODD's
+revision, its archive read back, a seeded batch of cases -- is the same as a native
+build's. It also runs on pull requests that touch the build.
+
 ## Releasing
 
 Releases are cut by labels, as in simple_lanelet2. Put exactly one of
@@ -183,7 +202,9 @@ Releases are cut by labels, as in simple_lanelet2. Put exactly one of
 `main`, the [release workflow](.github/workflows/release.yml) bumps the version in
 `Cargo.toml` and `Cargo.lock` with `tools/bump_version.py`, commits
 `chore(release): vX.Y.Z` and tags it, runs the tests again, builds the wheels (Linux
-x86_64/aarch64, macOS universal2, Windows x64) and the sdist, tests each wheel, and attaches them to a
+x86_64/aarch64, macOS universal2, Windows x64, and Pyodide `pyemscripten_*_wasm32`
+through [`pyodide.yml`](.github/workflows/pyodide.yml), which it calls with the tag)
+and the sdist, tests each wheel, and attaches them to a
 GitHub release with generated notes, and publishes them to PyPI with Trusted
 Publishing. A PR without a label releases nothing. The
 [release label check](.github/workflows/release-label.yml) runs on every PR: it creates any missing `release:*` label, fails if the PR carries more than one, and

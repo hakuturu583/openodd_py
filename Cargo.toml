@@ -19,6 +19,8 @@ crate-type = ["cdylib", "rlib"]
 # `native`: what needs an operating system -- git sources (a file lock, `git`,
 # tar), and ODD archives (tar.gz). Off, the crate builds for
 # wasm32-unknown-unknown (crates/openodd-wasm), and those return an error.
+# On Emscripten (the Pyodide wheel) `native` is on but has no file lock: fs2
+# does not build there, and a git source cannot run `git` there either.
 default = ["native"]
 native = ["dep:fs2", "dep:tar", "dep:flate2"]
 python = ["dep:pyo3", "native"]
@@ -39,7 +41,6 @@ rand = "0.8"
 # erf and erfc for the truncated normal distribution of rule files (src/rules.rs).
 libm = "0.2"
 rand_chacha = "0.3"
-fs2 = { version = "0.4", optional = true }
 # Gaussian-process regression: the starting length scale of the flaky-case
 # classifier (src/flaky.rs). Pure Rust, on nalgebra.
 friedrich = { version = "0.6", default-features = false }
@@ -54,6 +55,10 @@ pyo3 = { version = "0.25", features = ["abi3-py310", "extension-module", "indexm
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 getrandom02 = { package = "getrandom", version = "0.2", features = ["js"] }
 getrandom04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
+
+# fs2 has no Emscripten implementation (the Pyodide wheel, `pyodide build`).
+[target.'cfg(not(target_os = "emscripten"))'.dependencies]
+fs2 = { version = "0.4", optional = true }
 
 [dev-dependencies]
 tempfile = "3"
